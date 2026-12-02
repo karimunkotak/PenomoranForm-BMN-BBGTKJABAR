@@ -7,8 +7,12 @@
   </defs>
   <rect width="64" height="64" rx="14" fill="url(#bg)" />
   
-  <path d="M13 18C10 18 9 19.5 9 22V28C9 30 8 32 6 32C8 32 9 34 9 36V42C9 44.5 10 46 13 46 M51 18C54 18 55 19.5 55 22V28C55 30 56 32 58 32C56 32 55 34 55 36V42C55 44.5 54 46 51 46" fill="none" stroke="#F9A703" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
   
-  <path d="M29 23H21C19.5 23 19 24 19 25.5V29.5C19 31 19.5 32 21 32H27C28.5 32 29 33 29 34.5V38.5C29 40 28.5 41 27 41H19" fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
-  <path d="M35 41V23H42.5C44 23 45 24 45 26V29C45 31 44 32 42.5 32H35 M40.5 32L45.5 41" fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M11 10C7 10 6 12 6 15V26C6 29.5 5 32 2 32C5 32 6 34.5 6 38V49C6 52 7 54 11 54 M53 10C57 10 58 12 58 15V26C58 29.5 59 32 62 32C59 32 58 34.5 58 38V49C58 52 57 54 53 54" fill="none" stroke="#F9A703" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round" />
+  
+  
+  <path d="M29 16H20.5C18 16 17 18 17 20.5V26.5C17 29 18 30 20.5 30H26.5C29 30 30 31.5 30 34V41.5C30 44 29 45 26.5 45H17" fill="none" stroke="#FFFFFF" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" />
+  
+  
+  <path d="M35 45V16H43.5C46 16 48 18 48 21.5V27C48 30 46 31.5 43.5 31.5H35 M41 31.5L48 45" fill="none" stroke="#FFFFFF" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" />
 </svg>
