@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" class="dark">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,6 +7,17 @@
 
     <!-- Logo Favicon GitHub -->
     <link rel="icon" type="image/svg+xml" href="https://raw.githubusercontent.com/karimunkotak/PenomoranForm-BMN-BBGTKJABAR/main/favicon.svg">
+
+    <!-- Cek Cache Tema Lebih Awal (Default: Terang) -->
+    <script>
+        (function() {
+            try {
+                if (localStorage.getItem('bmn_theme_mode_v1') === 'dark') {
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (_) {}
+        })();
+    </script>
 
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -221,9 +232,9 @@
                 <button type="button" onclick="tutupModalNip()" aria-label="Tutup" class="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white/80 transition hover:bg-white/20 hover:text-[#fbbf24]"><i class="fas fa-times"></i></button>
                 <div class="relative z-10 flex items-center gap-4">
                     <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#00b4ff]/15 text-2xl text-[#fbbf24] shadow-inner ring-1 ring-[#00b4ff]/30"><i class="fas fa-id-card"></i></div>
-                    <div><p class="text-[11px] font-bold uppercase tracking-[0.18em] text-[#fbbf24]">Verifikasi Tim BMN</p><h2 class="mt-1 text-xl font-bold text-white">Konfirmasi akses</h2></div>
+                    <div><p id="nipModalSubtitle" class="text-[11px] font-bold uppercase tracking-[0.18em] text-[#fbbf24]">Verifikasi Tim BMN</p><h2 class="mt-1 text-xl font-bold text-white">Konfirmasi akses</h2></div>
                 </div>
-                <p class="relative z-10 mt-4 text-sm leading-relaxed text-slate-300">Masukkan NIP anggota BMN untuk melanjutkan. Sesi berlaku sampai pergantian hari di browser ini.</p>
+                <p id="nipModalDesc" class="relative z-10 mt-4 text-sm leading-relaxed text-slate-300">Masukkan NIP anggota BMN untuk melanjutkan. Sesi berlaku sampai pergantian hari di browser ini.</p>
             </div>
             <form id="nipAccessForm" onsubmit="kirimNipDariDialog(event)" class="space-y-4 px-6 py-6">
                 <div>
@@ -270,11 +281,19 @@
                     <a href="#" id="menuRekap" onclick="switchView('rekap'); return false;" class="text-slate-300 hover:text-white hover:bg-white/5 px-2.5 py-1.5 rounded-lg flex flex-col items-center justify-center text-[10px] font-bold transition-all cursor-pointer w-20 text-center">
                         <i class="fas fa-database mb-1 text-[13px]"></i> Rekap Surat
                     </a>
+                    <!-- SUB MENU BARU: REKAP SARPRAS (KHUSUS TIM SARPRAS) -->
+                    <a href="#" id="menuSarpras" onclick="switchView('sarpras'); return false;" class="text-slate-300 hover:text-white hover:bg-white/5 px-2.5 py-1.5 rounded-lg flex flex-col items-center justify-center text-[10px] font-bold transition-all cursor-pointer w-24 text-center relative" title="Khusus NIP Tim Sarpras">
+                        <div class="flex items-center gap-1 mb-1">
+                            <i class="fas fa-screwdriver-wrench text-[13px] text-[#fbbf24]"></i>
+                            <i id="sarprasLockBadge" class="fas fa-lock text-[9px] text-amber-400"></i>
+                        </div>
+                        <span>Rekap Sarpras</span>
+                    </a>
 
                     <div class="w-px bg-white/15 mx-1.5 h-8"></div>
 
                     <button type="button" onclick="toggleDarkMode()" id="btnToggleDark" class="text-[#fbbf24] hover:text-white hover:bg-white/10 px-2.5 py-1.5 flex flex-col items-center justify-center rounded-lg text-[10px] font-bold transition-all cursor-pointer w-14 text-center" title="Ganti Tema">
-                        <i class="fas fa-sun mb-1 text-[13px]" id="iconDark"></i> Tema
+                        <i class="fas fa-moon mb-1 text-[13px]" id="iconDark"></i> Tema
                     </button>
 
                     <a href="#" id="menuPengaturanDesktop" onclick="openModalSettings(); return false;" class="text-[#fbbf24] hover:text-white hover:bg-white/10 px-2.5 py-1.5 rounded-lg flex flex-col items-center justify-center text-[10px] font-bold transition-all cursor-pointer w-16 text-center" title="Masukkan NIP admin untuk membuka pengaturan">
@@ -285,13 +304,14 @@
         </div>
 
         <!-- Mobile Quick Navigation Bar -->
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-2 md:hidden flex justify-between items-center bg-slate-200/80 dark:bg-[#050b14]/90 border border-transparent dark:border-[#00b4ff]/15 p-2 rounded-xl text-xs font-semibold">
-            <div class="flex space-x-1">
-                <button type="button" onclick="switchView('ajuan')" class="px-2.5 py-1.5 bg-[#008ae6] text-white rounded-lg"><i class="fas fa-table mr-1"></i> Ajuan</button>
-                <button type="button" onclick="switchView('rekap')" class="px-2.5 py-1.5 bg-slate-300 dark:bg-[#0a1526] text-slate-700 dark:text-slate-200 border border-transparent dark:border-white/10 rounded-lg"><i class="fas fa-database mr-1"></i> Rekap</button>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-2 md:hidden flex justify-between items-center bg-slate-200/80 dark:bg-[#050b14]/90 border border-transparent dark:border-[#00b4ff]/15 p-2 rounded-xl text-xs font-semibold gap-1">
+            <div class="flex space-x-1 overflow-x-auto">
+                <button type="button" id="mobMenuAjuan" onclick="switchView('ajuan')" class="px-2.5 py-1.5 bg-[#008ae6] text-white rounded-lg whitespace-nowrap"><i class="fas fa-table mr-1"></i> Ajuan</button>
+                <button type="button" id="mobMenuRekap" onclick="switchView('rekap')" class="px-2.5 py-1.5 bg-slate-300 dark:bg-[#0a1526] text-slate-700 dark:text-slate-200 border border-transparent dark:border-white/10 rounded-lg whitespace-nowrap"><i class="fas fa-database mr-1"></i> Rekap</button>
+                <button type="button" id="mobMenuSarpras" onclick="switchView('sarpras')" class="px-2.5 py-1.5 bg-slate-300 dark:bg-[#0a1526] text-amber-700 dark:text-[#fbbf24] border border-[#fbbf24]/30 rounded-lg whitespace-nowrap"><i class="fas fa-screwdriver-wrench mr-1"></i> Sarpras</button>
             </div>
-            <div class="flex space-x-1">
-                <button type="button" onclick="toggleDarkMode()" class="px-2.5 py-1.5 bg-[#fbbf24]/20 text-amber-700 dark:text-[#fbbf24] border border-[#fbbf24]/30 rounded-lg"><i class="fas fa-sun" id="iconDarkMobile"></i></button>
+            <div class="flex space-x-1 shrink-0">
+                <button type="button" onclick="toggleDarkMode()" class="px-2.5 py-1.5 bg-[#fbbf24]/20 text-amber-700 dark:text-[#fbbf24] border border-[#fbbf24]/30 rounded-lg"><i class="fas fa-moon" id="iconDarkMobile"></i></button>
                 <button type="button" onclick="openModalSettings()" id="menuPengaturanMobile" class="px-2.5 py-1.5 bg-[#fbbf24]/20 text-amber-700 dark:text-[#fbbf24] border border-[#fbbf24]/30 rounded-lg"><i class="fas fa-lock"></i> Admin</button>
             </div>
         </div>
@@ -435,6 +455,114 @@
             </div>
         </main>
 
+        <!-- ================= VIEW 3: REKAP PERBAIKAN & PEMBELIAN SARPRAS (KHUSUS TIM SARPRAS) ================= -->
+        <main id="viewSarpras" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 hidden pb-10">
+            <div class="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <div class="flex items-center flex-wrap gap-2">
+                        <h1 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-50">Rekap Pengajuan <span class="text-[#fbbf24]">Perbaikan &amp; Pembelian</span></h1>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#fbbf24]/15 text-[#fbbf24] border border-[#fbbf24]/30"><i class="fas fa-shield-halved mr-1"></i>Akses Tim Sarpras</span>
+                    </div>
+                    <p class="text-slate-500 dark:text-slate-400 text-xs mt-0.5">Terintegrasi langsung dengan Spreadsheet Rekap Perbaikan &amp; Pembelian BMN 2026.</p>
+                </div>
+                <div class="flex items-center flex-wrap gap-2">
+                    <button type="button" onclick="loadDataSarprasDariCloud(true)" class="bg-white dark:bg-[#050b14] border border-slate-300 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:border-[#00b4ff]/40 px-3 py-1.5 rounded-lg flex items-center text-xs font-medium shadow-xs transition-colors">
+                        <i id="iconRefreshSarpras" class="fas fa-sync-alt mr-1.5 text-[#fbbf24] transition-transform duration-500"></i> Refresh
+                    </button>
+                    <button type="button" onclick="exportSarprasExcel()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg flex items-center text-xs font-semibold shadow-xs transition-colors">
+                        <i class="fas fa-file-excel mr-1.5"></i> Export Excel
+                    </button>
+                    <button type="button" onclick="openModalTambah(true)" class="btn-primary-brand px-3.5 py-1.5 rounded-lg flex items-center text-xs font-semibold">
+                        <i class="fas fa-plus mr-1.5"></i> Tambah Pengajuan Sarpras
+                    </button>
+                </div>
+            </div>
+
+            <!-- Kartu Ringkasan Sarpras -->
+            <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-5">
+                <div class="bg-white dark:bg-[#0a1526] rounded-xl p-3.5 border border-slate-200 dark:border-white/10">
+                    <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Total Kegiatan</p>
+                    <h3 id="sarprasStatTotal" class="text-xl font-bold text-slate-900 dark:text-white mt-0.5">0</h3>
+                </div>
+                <div class="bg-white dark:bg-[#0a1526] rounded-xl p-3.5 border border-emerald-200 dark:border-emerald-500/25">
+                    <p class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">Selesai</p>
+                    <h3 id="sarprasStatSelesai" class="text-xl font-bold text-emerald-600 dark:text-emerald-300 mt-0.5">0</h3>
+                </div>
+                <div class="bg-white dark:bg-[#0a1526] rounded-xl p-3.5 border border-sky-200 dark:border-[#00b4ff]/25">
+                    <p class="text-[11px] font-semibold text-[#008ae6] dark:text-[#00b4ff]">Pengadaan / Proses</p>
+                    <h3 id="sarprasStatProses" class="text-xl font-bold text-[#008ae6] dark:text-[#00b4ff] mt-0.5">0</h3>
+                </div>
+                <div class="bg-white dark:bg-[#0a1526] rounded-xl p-3.5 border border-amber-200 dark:border-[#fbbf24]/25">
+                    <p class="text-[11px] font-semibold text-amber-600 dark:text-[#fbbf24]">Review Kabag / Bendahara</p>
+                    <h3 id="sarprasStatReview" class="text-xl font-bold text-amber-600 dark:text-[#fbbf24] mt-0.5">0</h3>
+                </div>
+                <div class="col-span-2 lg:col-span-1 bg-white dark:bg-[#0a1526] rounded-xl p-3.5 border border-slate-200 dark:border-white/10">
+                    <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Estimasi Total Biaya</p>
+                    <h3 id="sarprasStatBiaya" class="text-base sm:text-lg font-bold text-slate-900 dark:text-[#fbbf24] mt-0.5 truncate">Rp 0</h3>
+                </div>
+            </div>
+
+            <!-- Filter Bar Sarpras -->
+            <div class="mb-4 rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs dark:border-white/10 dark:bg-[#0a1526]">
+                <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-6">
+                    <input type="text" id="sarprasSearch" onkeyup="renderTabelSarpras()" placeholder="Cari uraian / penyedia / ket..." class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-700 focus:border-[#00b4ff] focus:outline-none dark:border-white/10 dark:bg-[#050b14] dark:text-slate-200">
+                    <select id="sarprasFilterLokasi" onchange="renderTabelSarpras()" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-700 focus:border-[#00b4ff] focus:outline-none dark:border-white/10 dark:bg-[#050b14] dark:text-slate-200">
+                        <option value="">Semua Lokasi</option>
+                        <option value="Dipo">Dipo</option>
+                        <option value="Cipto">Cipto</option>
+                        <option value="Dipo&Cipto">Dipo &amp; Cipto</option>
+                    </select>
+                    <select id="sarprasFilterBulan" onchange="renderTabelSarpras()" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-700 focus:border-[#00b4ff] focus:outline-none dark:border-white/10 dark:bg-[#050b14] dark:text-slate-200">
+                        <option value="">Semua Bulan</option>
+                    </select>
+                    <select id="sarprasFilterJenis" onchange="renderTabelSarpras()" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-700 focus:border-[#00b4ff] focus:outline-none dark:border-white/10 dark:bg-[#050b14] dark:text-slate-200">
+                        <option value="">Semua Jenis</option>
+                        <option value="Perbaikan">Perbaikan</option>
+                        <option value="Pembelian">Pembelian</option>
+                        <option value="Pengujian">Pengujian</option>
+                    </select>
+                    <select id="sarprasFilterStatus" onchange="renderTabelSarpras()" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-700 focus:border-[#00b4ff] focus:outline-none dark:border-white/10 dark:bg-[#050b14] dark:text-slate-200">
+                        <option value="">Semua Status</option>
+                        <option value="Review Kabag">Review Kabag</option>
+                        <option value="Pengadaan">Pengadaan</option>
+                        <option value="On Proses">On Proses</option>
+                        <option value="Bendahara">Bendahara</option>
+                        <option value="Selesai">Selesai</option>
+                        <option value="BATAL">BATAL</option>
+                    </select>
+                    <button type="button" onclick="resetFilterSarpras()" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 dark:border-white/10 dark:bg-[#050b14] dark:text-slate-300 dark:hover:border-[#fbbf24]/50 dark:hover:text-[#fbbf24]">
+                        <i class="fas fa-rotate-left mr-1"></i> Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tabel Data Sarpras -->
+            <div class="bg-white dark:bg-[#0a1526] rounded-xl shadow-xs border border-slate-200 dark:border-white/10 overflow-hidden">
+                <div class="freeze-table-container custom-scrollbar">
+                    <table class="w-full text-left border-collapse table-auto min-w-[1050px]">
+                        <thead>
+                            <tr class="border-b border-slate-200 dark:border-white/10 text-[11px] font-bold text-slate-600 dark:text-slate-200 tracking-wider">
+                                <th class="px-3 py-3 text-center w-10">NO</th>
+                                <th class="px-3 py-3 w-[23%]">URAIAN PEKERJAAN &amp; NO. SURAT</th>
+                                <th class="px-3 py-3 text-center w-[9%]">LOKASI</th>
+                                <th class="px-3 py-3 text-center w-[10%]">WAKTU</th>
+                                <th class="px-3 py-3 text-center w-[9%]">JENIS</th>
+                                <th class="px-3 py-3 w-[11%]">TIM PENGAJU</th>
+                                <th class="px-3 py-3 text-right w-[11%]">TOTAL HARGA</th>
+                                <th class="px-3 py-3 w-[11%]">PENYEDIA</th>
+                                <th class="px-3 py-3 text-center w-[10%]">STATUS</th>
+                                <th class="px-3 py-3 w-[12%]">KETERANGAN</th>
+                                <th class="px-3 py-3 text-center w-16">AKSI</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sarprasTableBody" class="text-xs text-slate-700 dark:text-slate-200">
+                            <tr><td colspan="11" class="px-4 py-8 text-center text-slate-400"><i class="fas fa-circle-notch fa-spin text-xl text-[#fbbf24] mb-2"></i><p>Memuat data Rekap Sarpras...</p></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+
     </div>
 
     <!-- ================= MODAL OFFLINE POCONG GAME ================= -->
@@ -475,59 +603,135 @@
                 </button>
             </div>
             <input type="hidden" id="inputRowIndex" value="">
+            <input type="hidden" id="inputSarprasEditId" value="">
 
-            <!-- Pilihan Kategori Ajuan -->
-            <div>
-                <label class="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">Kategori Sumber Ajuan</label>
-                <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 dark:bg-[#050b14] border border-transparent dark:border-white/10 rounded-xl">
-                    <button type="button" id="btnKatPegawai" onclick="gantiKategoriAjuan('pegawai')" class="py-2.5 text-xs font-bold rounded-lg text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-all flex items-center justify-center opacity-75 cursor-not-allowed">
-                        <i class="fas fa-user-friends mr-1.5"></i> Ajuan dari Pegawai (Segera)
-                    </button>
-                    <button type="button" id="btnKatBmn" onclick="gantiKategoriAjuan('bmn')" class="btn-primary-brand py-2.5 text-xs font-bold rounded-lg transition-all flex items-center justify-center">
-                        <i class="fas fa-user-shield mr-1.5"></i> Tim BMN Internal
-                    </button>
-                </div>
-            </div>
-
-            <!-- Field Nama Pemohon -->
-            <div>
-                <label class="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">Katim / Kaur / PJ / Panitia / Penerima</label>
-                <select id="inputNamaPegawai" class="w-full border border-slate-300 dark:border-white/15 dark:bg-[#050b14] rounded-xl px-3 py-2.5 text-sm text-slate-800 dark:text-slate-200 bg-white focus:ring-2 focus:ring-[#00b4ff]/30 focus:border-[#00b4ff] focus:outline-none">
-                    <option value="">-- Pilih Katim / Kaur / PJ / Panitia / Penerima --</option>
-                </select>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Wrapper Field Penomoran Utama -->
+            <div id="utamaFormFieldsWrapper" class="space-y-4">
                 <div>
-                    <label class="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">PIC BMN (otomatis dari NIP)</label>
-                    <select id="inputPicBmn" class="w-full border border-slate-300 dark:border-white/15 dark:bg-[#050b14] rounded-xl px-3 py-2.5 text-sm text-slate-800 dark:text-slate-200 bg-white focus:ring-2 focus:ring-[#00b4ff]/30 focus:border-[#00b4ff] focus:outline-none"></select>
+                    <label class="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">Kategori Sumber Ajuan</label>
+                    <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 dark:bg-[#050b14] border border-transparent dark:border-white/10 rounded-xl">
+                        <button type="button" id="btnKatPegawai" onclick="gantiKategoriAjuan('pegawai')" class="py-2.5 text-xs font-bold rounded-lg text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-all flex items-center justify-center opacity-75 cursor-not-allowed">
+                            <i class="fas fa-user-friends mr-1.5"></i> Ajuan dari Pegawai (Segera)
+                        </button>
+                        <button type="button" id="btnKatBmn" onclick="gantiKategoriAjuan('bmn')" class="btn-primary-brand py-2.5 text-xs font-bold rounded-lg transition-all flex items-center justify-center">
+                            <i class="fas fa-user-shield mr-1.5"></i> Tim BMN Internal
+                        </button>
+                    </div>
                 </div>
+
                 <div>
-                    <label class="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">Jenis Formulir</label>
-                    <select id="inputJenisFormulir" class="w-full border border-slate-300 dark:border-white/15 dark:bg-[#050b14] rounded-xl px-3 py-2.5 text-sm text-slate-800 dark:text-slate-200 bg-white focus:ring-2 focus:ring-[#00b4ff]/30 focus:border-[#00b4ff] focus:outline-none"></select>
+                    <label class="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">Katim / Kaur / PJ / Panitia / Penerima</label>
+                    <select id="inputNamaPegawai" class="w-full border border-slate-300 dark:border-white/15 dark:bg-[#050b14] rounded-xl px-3 py-2.5 text-sm text-slate-800 dark:text-slate-200 bg-white focus:ring-2 focus:ring-[#00b4ff]/30 focus:border-[#00b4ff] focus:outline-none">
+                        <option value="">-- Pilih Katim / Kaur / PJ / Panitia / Penerima --</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">PIC BMN (otomatis dari NIP)</label>
+                        <select id="inputPicBmn" class="w-full border border-slate-300 dark:border-white/15 dark:bg-[#050b14] rounded-xl px-3 py-2.5 text-sm text-slate-800 dark:text-slate-200 bg-white focus:ring-2 focus:ring-[#00b4ff]/30 focus:border-[#00b4ff] focus:outline-none"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">Jenis Formulir</label>
+                        <select id="inputJenisFormulir" onchange="otomatisDeteksiSarpras()" class="w-full border border-slate-300 dark:border-white/15 dark:bg-[#050b14] rounded-xl px-3 py-2.5 text-sm text-slate-800 dark:text-slate-200 bg-white focus:ring-2 focus:ring-[#00b4ff]/30 focus:border-[#00b4ff] focus:outline-none"></select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">Pekerjaan / Keterangan</label>
+                    <textarea id="inputPekerjaan" rows="3" placeholder="Ketik nama pekerjaan atau keterangan surat..." class="w-full border border-slate-300 dark:border-white/15 dark:bg-[#050b14] rounded-xl px-3 py-2.5 text-sm text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-[#00b4ff]/30 focus:border-[#00b4ff] focus:outline-none resize-none"></textarea>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">Tanggal Surat</label>
+                        <input id="inputTanggal" type="date" class="w-full border border-slate-300 dark:border-white/15 dark:bg-[#050b14] rounded-xl px-3 py-2.5 text-sm text-slate-800 dark:text-slate-200 bg-white focus:ring-2 focus:ring-[#00b4ff]/30 focus:border-[#00b4ff] focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">Tempat / Tujuan Barang</label>
+                        <input id="inputTempat" type="text" placeholder="Contoh: Kantor Dipo" class="w-full border border-slate-300 dark:border-white/15 dark:bg-[#050b14] rounded-xl px-3 py-2.5 text-sm text-slate-800 dark:text-slate-200 bg-white focus:ring-2 focus:ring-[#00b4ff]/30 focus:border-[#00b4ff] focus:outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">Status Ajuan</label>
+                    <select id="inputStatusAjuan" class="w-full border border-slate-300 dark:border-white/15 dark:bg-[#050b14] rounded-xl px-3 py-2.5 text-sm text-slate-800 dark:text-slate-200 bg-white focus:ring-2 focus:ring-[#00b4ff]/30 focus:border-[#00b4ff] focus:outline-none"></select>
+                    <p class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Status dapat diubah kembali melalui tombol Edit pada data ajuan.</p>
                 </div>
             </div>
 
-            <div>
-                <label class="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">Pekerjaan / Keterangan</label>
-                <textarea id="inputPekerjaan" rows="3" placeholder="Ketik nama pekerjaan atau keterangan surat..." class="w-full border border-slate-300 dark:border-white/15 dark:bg-[#050b14] rounded-xl px-3 py-2.5 text-sm text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-[#00b4ff]/30 focus:border-[#00b4ff] focus:outline-none resize-none"></textarea>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">Tanggal Surat</label>
-                    <input id="inputTanggal" type="date" class="w-full border border-slate-300 dark:border-white/15 dark:bg-[#050b14] rounded-xl px-3 py-2.5 text-sm text-slate-800 dark:text-slate-200 bg-white focus:ring-2 focus:ring-[#00b4ff]/30 focus:border-[#00b4ff] focus:outline-none">
+            <!-- SECTION DINAMIS KHUSUS TIM SARPRAS (HIDDEN UNTUK NON-SARPRAS) -->
+            <div id="sarprasFormSection" class="hidden rounded-2xl border border-[#fbbf24]/40 bg-amber-50/70 dark:bg-[#050b14] p-4 space-y-3.5 transition-all">
+                <div class="flex items-center justify-between gap-2 pb-2 border-b border-amber-200 dark:border-[#fbbf24]/20">
+                    <div class="flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-lg bg-[#fbbf24]/20 text-amber-700 dark:text-[#fbbf24] flex items-center justify-center text-xs"><i class="fas fa-screwdriver-wrench"></i></span>
+                        <div>
+                            <h4 class="text-xs font-bold text-amber-900 dark:text-[#fbbf24]">Integrasi Rekap Perbaikan &amp; Pembelian (Sarpras)</h4>
+                            <p class="text-[10px] text-slate-500 dark:text-slate-400">Data otomatis masuk ke Spreadsheet Rekap Sarpras 2026.</p>
+                        </div>
+                    </div>
+                    <label id="chkSyncSarprasLabel" class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                        <input type="checkbox" id="chkSyncSarpras" checked class="w-4 h-4 rounded accent-[#fbbf24]">
+                        <span class="text-[11px] font-bold text-amber-800 dark:text-[#fbbf24]">Catat ke Sarpras</span>
+                    </label>
                 </div>
-                <div>
-                    <label class="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">Tempat / Tujuan Barang</label>
-                    <input id="inputTempat" type="text" placeholder="Contoh: Kantor Dipo" class="w-full border border-slate-300 dark:border-white/15 dark:bg-[#050b14] rounded-xl px-3 py-2.5 text-sm text-slate-800 dark:text-slate-200 bg-white focus:ring-2 focus:ring-[#00b4ff]/30 focus:border-[#00b4ff] focus:outline-none">
-                </div>
-            </div>
 
-            <div>
-                <label class="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">Status Ajuan</label>
-                <select id="inputStatusAjuan" class="w-full border border-slate-300 dark:border-white/15 dark:bg-[#050b14] rounded-xl px-3 py-2.5 text-sm text-slate-800 dark:text-slate-200 bg-white focus:ring-2 focus:ring-[#00b4ff]/30 focus:border-[#00b4ff] focus:outline-none"></select>
-                <p class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Status dapat diubah kembali melalui tombol Edit pada data ajuan.</p>
+                <div id="sarprasFieldsWrapper" class="space-y-3">
+                    <div id="sarprasUraianOnlyBox" class="hidden">
+                        <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">Uraian Pekerjaan</label>
+                        <textarea id="inputSarprasUraianEdit" rows="2" class="w-full border border-slate-300 dark:border-white/15 dark:bg-[#0a1526] rounded-xl px-2.5 py-2 text-xs text-slate-800 dark:text-slate-200 focus:border-[#fbbf24] focus:outline-none resize-none"></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">Lokasi Gedung</label>
+                            <select id="inputSarprasLokasi" class="w-full border border-slate-300 dark:border-white/15 dark:bg-[#0a1526] rounded-xl px-2.5 py-2 text-xs text-slate-800 dark:text-slate-200 focus:border-[#fbbf24] focus:outline-none">
+                                <option value="Dipo">Dipo</option>
+                                <option value="Cipto">Cipto</option>
+                                <option value="Dipo&Cipto">Dipo &amp; Cipto</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">Jenis Pekerjaan</label>
+                            <select id="inputSarprasJenis" class="w-full border border-slate-300 dark:border-white/15 dark:bg-[#0a1526] rounded-xl px-2.5 py-2 text-xs text-slate-800 dark:text-slate-200 focus:border-[#fbbf24] focus:outline-none">
+                                <option value="Perbaikan">Perbaikan</option>
+                                <option value="Pembelian">Pembelian</option>
+                                <option value="Pengujian">Pengujian</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">Tim Yg Mengajukan</label>
+                            <input id="inputSarprasTim" type="text" placeholder="Misal: Rumah Tangga / Sarpras Umum" class="w-full border border-slate-300 dark:border-white/15 dark:bg-[#0a1526] rounded-xl px-2.5 py-2 text-xs text-slate-800 dark:text-slate-200 focus:border-[#fbbf24] focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">Total Harga (Rp)</label>
+                            <input id="inputSarprasHarga" type="text" placeholder="Contoh: 3.650.000 atau -" class="w-full border border-slate-300 dark:border-white/15 dark:bg-[#0a1526] rounded-xl px-2.5 py-2 text-xs text-slate-800 dark:text-slate-200 focus:border-[#fbbf24] focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">Penyedia / Rekanan</label>
+                            <input id="inputSarprasPenyedia" type="text" placeholder="Internal / Nama CV / PT" class="w-full border border-slate-300 dark:border-white/15 dark:bg-[#0a1526] rounded-xl px-2.5 py-2 text-xs text-slate-800 dark:text-slate-200 focus:border-[#fbbf24] focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">Status Kegiatan Sarpras</label>
+                            <select id="inputSarprasStatus" class="w-full border border-slate-300 dark:border-white/15 dark:bg-[#0a1526] rounded-xl px-2.5 py-2 text-xs text-slate-800 dark:text-slate-200 focus:border-[#fbbf24] focus:outline-none">
+                                <option value="Review Kabag">Review Kabag</option>
+                                <option value="Pengadaan">Pengadaan</option>
+                                <option value="On Proses">On Proses</option>
+                                <option value="Bendahara">Bendahara</option>
+                                <option value="Selesai">Selesai</option>
+                                <option value="BATAL">BATAL</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">Keterangan / PIC Lapangan Sarpras</label>
+                        <input id="inputSarprasKet" type="text" placeholder="Contoh: pa surya / menunggu harga / dsb." class="w-full border border-slate-300 dark:border-white/15 dark:bg-[#0a1526] rounded-xl px-2.5 py-2 text-xs text-slate-800 dark:text-slate-200 focus:border-[#fbbf24] focus:outline-none">
+                    </div>
+                </div>
             </div>
 
             <div class="flex justify-end space-x-3 pt-3 border-t border-slate-200 dark:border-white/10">
@@ -555,6 +759,7 @@
             <div class="flex flex-wrap items-center px-4 sm:px-6 pt-3 border-b border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#050b14]/50 gap-2">
                 <button type="button" onclick="openSettingTab('tab-jenis')" id="btn-tab-jenis" class="px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold border-b-2 border-[#00b4ff] text-[#008ae6] dark:text-[#00b4ff] transition-colors">Jenis Formulir</button>
                 <button type="button" onclick="openSettingTab('tab-pic')" id="btn-tab-pic" class="px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-400 transition-colors">Daftar PIC BMN</button>
+                <button type="button" onclick="openSettingTab('tab-sarpras')" id="btn-tab-sarpras" class="px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-400 transition-colors">Daftar Tim Sarpras</button>
                 <button type="button" onclick="openSettingTab('tab-sistem')" id="btn-tab-sistem" class="px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-400 transition-colors">Koneksi Sistem</button>
             </div>
 
@@ -615,11 +820,45 @@
                 </div>
             </div>
 
+            <!-- TAB PENGATURAN TIM SARPRAS (DARI DATA PEGAWAI) -->
+            <div id="tab-sarpras" class="tab-content flex-1 overflow-y-auto p-4 sm:p-6 bg-white dark:bg-[#0a1526] custom-scrollbar">
+                <div class="mb-4 bg-sky-50 dark:bg-[#050b14] border border-sky-200 dark:border-[#00b4ff]/25 rounded-xl p-4 flex flex-col sm:flex-row gap-3 items-end">
+                    <div class="flex-1 w-full">
+                        <label class="block text-xs font-bold text-sky-800 dark:text-[#00b4ff] mb-1">Tambah Anggota Tim Sarpras Baru (Dari Data Pegawai)</label>
+                        <select id="setSarprasPegawai" class="w-full border border-slate-300 dark:border-white/15 dark:bg-[#0a1526] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#00b4ff] bg-white">
+                            <option value="">-- Pilih dari Data Pegawai --</option>
+                        </select>
+                    </div>
+                    <div class="flex gap-2 w-full sm:w-auto">
+                        <button type="button" onclick="sinkronkanNamaSarprasOtomatis()" class="bg-[#fbbf24] hover:bg-amber-400 text-[#050b14] px-4 py-2 rounded-lg text-sm font-bold whitespace-nowrap flex-1 sm:flex-none transition-colors" title="Perbarui nama anggota Sarpras agar sesuai dengan gelar terbaru di data Pegawai"><i class="fas fa-sync-alt mr-1"></i> Sinkronkan Nama</button>
+                        <button type="button" onclick="tambahSettingSarprasPegawai()" class="btn-primary-brand px-5 py-2 rounded-lg text-sm font-bold whitespace-nowrap flex-1 sm:flex-none"><i class="fas fa-plus mr-1"></i> Tambah Sarpras</button>
+                    </div>
+                </div>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-3">Pegawai yang terdaftar di bawah ini (serta akun Admin BMN) otomatis mendapat akses membuka menu <strong>Rekap Sarpras</strong> dan kolom integrasi perbaikan/pembelian saat login dengan NIP-nya.</p>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse border border-slate-200 dark:border-white/10 rounded-lg overflow-hidden min-w-[400px]">
+                        <thead class="bg-slate-100 dark:bg-[#050b14] text-xs text-slate-600 dark:text-slate-300">
+                            <tr>
+                                <th class="px-4 py-2 border-b dark:border-white/10 w-10 text-center">NO</th>
+                                <th class="px-4 py-2 border-b dark:border-white/10">NAMA TIM SARPRAS</th>
+                                <th class="px-4 py-2 border-b dark:border-white/10">NIP</th>
+                                <th class="px-4 py-2 border-b dark:border-white/10 w-24 text-center">AKSI</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodySettingSarpras" class="text-sm text-slate-700 dark:text-slate-200"></tbody>
+                    </table>
+                </div>
+            </div>
+
             <div id="tab-sistem" class="tab-content flex-1 overflow-y-auto p-4 sm:p-6 bg-white dark:bg-[#0a1526] custom-scrollbar">
                 <div class="space-y-4">
                     <div>
-                        <label class="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">URL Google Apps Script (Database API)</label>
+                        <label class="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">URL Google Apps Script Utama (Penomoran BMN)</label>
                         <input type="text" id="setAppUrl" class="w-full border border-slate-300 dark:border-white/15 rounded-lg px-3 py-2 text-xs font-mono text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-[#050b14] focus:outline-none" readonly>
+                    </div>
+                    <div>
+                        <label class="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">URL Google Apps Script Sarpras (Database Kedua)</label>
+                        <input type="text" id="setSarprasApiUrl" class="w-full border border-slate-300 dark:border-white/15 rounded-lg px-3 py-2 text-xs font-mono text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-[#050b14] focus:outline-none" readonly>
                     </div>
                     <div>
                         <label class="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">URL Google Spreadsheet</label>
@@ -646,6 +885,10 @@
     <script>
         const DEFAULT_URL_API = "https://script.google.com/macros/s/AKfycbyqolEYjwlOxSPSjcB6qR25V9Qj7IQmh5GyPK6hdXf1I9RvGZuP8cN11xIxthP464gGvw/exec";
         const DEFAULT_URL_SHEET = "https://docs.google.com/spreadsheets/d/1qA1kURw_1aYsSau00KiU5thBms_8vrnuuOX1BaGALXg/edit?usp=sharing";
+        const DEFAULT_SARPRAS_API_URL = "https://script.google.com/macros/s/AKfycbyvnvLTinGDDeU_Fdwgk2MtoP6-sE-ejDLi2IsRvS8gJ8hHFs0Giep7iO5AUxqAe-x5iw/exec";
+
+        const THEME_STORAGE_KEY = 'bmn_theme_mode_v1';
+        const SARPRAS_MEMBERS_KEY = 'bmn_sarpras_members_v2';
 
         const DEFAULT_PICS = ["Erwin Rzki Wardhani", "Surya Tantra", "Shodiq Ridwanu", "Giat Santoso", "Tedi Setiadi", "Resa Hilmawati", "Samantha Amin", "Asep Supriatna", "Dikdik Hermawan"];
 
@@ -679,8 +922,11 @@
 
         let globalDataList = [];
         let filteredDataList = [];
+        let sarprasDataList = [];
+        let listSarprasMembers = [];
         let curAPIUrl = DEFAULT_URL_API;
         let curSheetUrl = DEFAULT_URL_SHEET;
+        let curSarprasApiUrl = DEFAULT_SARPRAS_API_URL;
         let listPics = [...DEFAULT_PICS];
         let listJenis = [...DEFAULT_JENIS];
         let listPegawaiGlobal = [];
@@ -691,21 +937,93 @@
         let nipLoginInProgress = false;
 
         let currentKategoriAjuan = 'bmn';
-
         let currentPage = 1;
         const rowsPerPage = 20;
 
         document.addEventListener('DOMContentLoaded', () => {
+            initTemaTersimpan();
+            try {
+                const savedMembers = JSON.parse(localStorage.getItem(SARPRAS_MEMBERS_KEY) || 'null');
+                listSarprasMembers = Array.isArray(savedMembers) ? savedMembers : [];
+            } catch (_) {
+                listSarprasMembers = [];
+            }
+
             renderDropdownsDinamis();
             document.addEventListener('visibilitychange', () => {
                 if (document.visibilityState === 'visible') periksaSesiNip();
             });
+            const chkSync = document.getElementById('chkSyncSarpras');
+            if (chkSync) {
+                chkSync.addEventListener('change', () => {
+                    const wrap = document.getElementById('sarprasFieldsWrapper');
+                    if (wrap) wrap.classList.toggle('hidden', !chkSync.checked);
+                });
+            }
             initKeyboardShortcuts();
             initNetworkListener();
             initPocongGame();
             pulihkanSesiNip();
             loadDataDariCloud();
+            loadDataSarprasDariCloud(false);
         });
+
+        function terapkanTema(isDark, tampilkanToast = false) {
+            const html = document.documentElement;
+            const iconDark = document.getElementById('iconDark');
+            const iconDarkMobile = document.getElementById('iconDarkMobile');
+
+            html.classList.toggle('dark', isDark);
+
+            if (isDark) {
+                if (iconDark) iconDark.className = "fas fa-sun text-[13px] mb-1";
+                if (iconDarkMobile) iconDarkMobile.className = "fas fa-sun";
+                if (tampilkanToast) showToast("Mode Gelap (Dark Tech) diaktifkan", "info");
+            } else {
+                if (iconDark) iconDark.className = "fas fa-moon text-[13px] mb-1";
+                if (iconDarkMobile) iconDarkMobile.className = "fas fa-moon";
+                if (tampilkanToast) showToast("Mode Terang diaktifkan", "info");
+            }
+        }
+
+        function initTemaTersimpan() {
+            let savedTheme = 'light';
+            try {
+                savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'light';
+            } catch (_) {}
+            terapkanTema(savedTheme === 'dark', false);
+        }
+
+        function toggleDarkMode() {
+            const akanDark = !document.documentElement.classList.contains('dark');
+            terapkanTema(akanDark, true);
+            try {
+                localStorage.setItem(THEME_STORAGE_KEY, akanDark ? 'dark' : 'light');
+            } catch (_) {}
+        }
+
+        function isUserSarpras(user = currentUser) {
+            if (!user) return false;
+            const role = String(user.role || '').toUpperCase();
+            if (role === 'ADMIN' || role === 'SARPRAS') return true;
+            const nip = String(user.nip || '').trim();
+            return !!nip && listSarprasMembers.some(m => String(m.nip || '').trim() === nip);
+        }
+
+        function perbaruiTampilanHakSarpras() {
+            const punyaAkses = isUserSarpras();
+            const lockBadge = document.getElementById('sarprasLockBadge');
+            if (lockBadge) {
+                lockBadge.className = punyaAkses
+                    ? 'fas fa-unlock text-[9px] text-emerald-400'
+                    : 'fas fa-lock text-[9px] text-amber-400';
+            }
+            const sarprasSection = document.getElementById('sarprasFormSection');
+            const isEditingUtama = document.getElementById('inputRowIndex')?.value !== '' && document.getElementById('inputSarprasEditId')?.value === '';
+            if (sarprasSection) {
+                sarprasSection.classList.toggle('hidden', !punyaAkses || isEditingUtama);
+            }
+        }
 
         function bukaKonfirmasi(pesan) {
             return new Promise(resolve => {
@@ -776,6 +1094,7 @@
                 try { localStorage.removeItem(NIP_SESSION_KEY); } catch (_) {}
                 currentUser = null;
                 aturMenuAdmin(null);
+                perbaruiTampilanHakSarpras();
             }
         }
 
@@ -785,6 +1104,7 @@
             const mobile = document.getElementById('menuPengaturanMobile');
             if (desktop) { desktop.innerHTML = `<i class="fas ${admin ? 'fa-cog' : 'fa-lock'} mb-1 text-[13px]"></i> ${admin ? 'Pengaturan' : 'Akses Admin'}`; desktop.title = admin ? 'Pengaturan Sistem' : 'Masukkan NIP admin untuk membuka pengaturan'; }
             if (mobile) mobile.innerHTML = `<i class="fas ${admin ? 'fa-cog' : 'fa-lock'}"></i> ${admin ? 'Setting' : 'Admin'}`;
+            perbaruiTampilanHakSarpras();
         }
 
         async function pulihkanSesiNip() {
@@ -805,11 +1125,17 @@
             try { localStorage.removeItem(NIP_SESSION_KEY); } catch (_) {}
         }
 
-        function bukaModalNip() {
+        function bukaModalNip(mode = 'bmn') {
             const overlay = document.getElementById('nipAccessOverlay');
             const input = document.getElementById('nipAccessInput');
             const errorBox = document.getElementById('nipAccessErrorBox');
+            const sub = document.getElementById('nipModalSubtitle');
+            const desc = document.getElementById('nipModalDesc');
             if (!overlay) return Promise.resolve(null);
+            if (sub) sub.textContent = mode === 'sarpras' ? 'Verifikasi Tim Sarpras' : 'Verifikasi Tim BMN';
+            if (desc) desc.textContent = mode === 'sarpras'
+                ? 'Halaman Rekap Perbaikan & Pembelian hanya dapat diakses oleh NIP Tim Sarpras.'
+                : 'Masukkan NIP anggota BMN untuk melanjutkan. Sesi berlaku sampai pergantian hari di browser ini.';
             if (nipDialogResolve) return new Promise(resolve => {
                 const existingResolve = nipDialogResolve;
                 nipDialogResolve = result => { existingResolve(result); resolve(result); };
@@ -871,7 +1197,7 @@
             }
         }
 
-        async function pastikanAksesNip(adminOnly = false) {
+        async function pastikanAksesNip(adminOnly = false, sarprasOnly = false) {
             periksaSesiNip();
             let saved = null;
             try { saved = JSON.parse(localStorage.getItem(NIP_SESSION_KEY) || 'null'); } catch (_) {}
@@ -884,7 +1210,7 @@
             }
             if (!user) {
                 if (saved) { try { localStorage.removeItem(NIP_SESSION_KEY); } catch (_) {} }
-                user = await bukaModalNip();
+                user = await bukaModalNip(sarprasOnly ? 'sarpras' : 'bmn');
                 if (!user) return false;
             }
             currentUser = user;
@@ -892,6 +1218,10 @@
             aturMenuAdmin(user);
             if (adminOnly && !admin) {
                 showToast('NIP terdaftar, tetapi akun ini bukan admin BMN.', 'error');
+                return false;
+            }
+            if (sarprasOnly && !isUserSarpras(user)) {
+                showToast('Akses ditolak: NIP Anda tidak terdaftar pada Daftar Tim Sarpras.', 'error');
                 return false;
             }
             return true;
@@ -924,12 +1254,14 @@
         function renderDropdownJenisModal() {
             const inputJenisEl = document.getElementById('inputJenisFormulir');
             if (!inputJenisEl) return;
-
             let opsiList = [...listJenis];
             inputJenisEl.innerHTML = '<option value="">-- Pilih Jenis Formulir --</option>' + opsiList.map(j => `<option value="${escapeHtml(j.nama)}">${escapeHtml(j.nama)}</option>`).join('');
         }
 
         function renderDropdownPegawai() {
+            const opsiPegawai = '<option value="">-- Pilih dari Data Pegawai --</option>' +
+                listPegawaiGlobal.map(p => `<option value="${escapeHtml(p.nama)}">${escapeHtml(p.nama)} ${p.nip ? '(' + escapeHtml(p.nip) + ')' : ''}</option>`).join('');
+
             const selectEl = document.getElementById('inputNamaPegawai');
             if (selectEl) {
                 selectEl.innerHTML = '<option value="">-- Pilih Katim / Kaur / PJ / Panitia / Penerima --</option>' +
@@ -937,18 +1269,15 @@
             }
 
             const selectSetPic = document.getElementById('setPicNama');
-            if (selectSetPic) {
-                selectSetPic.innerHTML = '<option value="">-- Pilih dari Data Pegawai --</option>' +
-                    listPegawaiGlobal.map(p => `<option value="${escapeHtml(p.nama)}">${escapeHtml(p.nama)} ${p.nip ? '(' + escapeHtml(p.nip) + ')' : ''}</option>`).join('');
-            }
+            if (selectSetPic) selectSetPic.innerHTML = opsiPegawai;
+
+            const selectSetSarpras = document.getElementById('setSarprasPegawai');
+            if (selectSetSarpras) selectSetSarpras.innerHTML = opsiPegawai;
         }
 
         function exportDataExcel() {
             const exportData = getRekapFilteredData();
-            if (!exportData.length) {
-                showToast("Tidak ada data untuk diekspor!", "error");
-                return;
-            }
+            if (!exportData.length) { showToast("Tidak ada data untuk diekspor!", "error"); return; }
 
             const exportRows = exportData.map((item, idx) => ({
                 "No": idx + 1,
@@ -982,23 +1311,6 @@
             showToast(`Laporan Excel berisi ${exportData.length} data berhasil diunduh.`, "success");
         }
 
-        function toggleDarkMode() {
-            const html = document.documentElement;
-            const iconDark = document.getElementById('iconDark');
-            const iconDarkMobile = document.getElementById('iconDarkMobile');
-
-            html.classList.toggle('dark');
-            if (html.classList.contains('dark')) {
-                if (iconDark) iconDark.className = "fas fa-sun text-[13px] mb-1";
-                if (iconDarkMobile) iconDarkMobile.className = "fas fa-sun";
-                showToast("Mode Gelap (Dark Tech) diaktifkan", "info");
-            } else {
-                if (iconDark) iconDark.className = "fas fa-moon text-[13px] mb-1";
-                if (iconDarkMobile) iconDarkMobile.className = "fas fa-moon";
-                showToast("Mode Terang diaktifkan", "info");
-            }
-        }
-
         function initKeyboardShortcuts() {
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape') {
@@ -1011,24 +1323,19 @@
                 if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
                     e.preventDefault();
                     const searchInput = document.getElementById('filterPekerjaan');
-                    if (searchInput) {
-                        searchInput.focus();
-                        showToast("Pencarian cepat aktif", "info");
-                    }
+                    if (searchInput) { searchInput.focus(); showToast("Pencarian cepat aktif", "info"); }
                 }
             });
         }
 
         function initNetworkListener() {
             const badge = document.getElementById('networkBadge');
-
             window.addEventListener('online', () => {
                 badge.className = "inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
                 badge.innerHTML = '<span class="w-1.5 h-1.5 mr-1.5 bg-emerald-400 rounded-full animate-pulse"></span> Online';
                 showToast("Koneksi internet terhubung kembali", "success");
                 closeOfflineGameModal();
             });
-
             window.addEventListener('offline', () => {
                 badge.className = "inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-rose-500/15 text-rose-300 border border-rose-500/30";
                 badge.innerHTML = '<span class="w-1.5 h-1.5 mr-1.5 bg-rose-400 rounded-full"></span> Offline';
@@ -1037,28 +1344,17 @@
             });
         }
 
-        let gameInterval = null;
-        let gameRunning = false;
-        let score = 0;
-        let hiScore = 0;
-        let pocong, obstacles, gameSpeed;
+        let gameInterval = null, gameRunning = false, score = 0, hiScore = 0, pocong, obstacles, gameSpeed;
 
         function initPocongGame() {
             const canvas = document.getElementById('dinoCanvas');
             if (!canvas) return;
-
             resetPocongVariables();
-
-            canvas.addEventListener('click', () => {
-                triggerPocongJump();
-            });
-
+            canvas.addEventListener('click', () => { triggerPocongJump(); });
             document.addEventListener('keydown', (e) => {
-                if (e.code === 'Space' || e.code === 'ArrowUp') {
-                    if (!document.getElementById('modalOfflineGame').classList.contains('hidden')) {
-                        e.preventDefault();
-                        triggerPocongJump();
-                    }
+                if ((e.code === 'Space' || e.code === 'ArrowUp') && !document.getElementById('modalOfflineGame').classList.contains('hidden')) {
+                    e.preventDefault();
+                    triggerPocongJump();
                 }
             });
         }
@@ -1092,38 +1388,20 @@
         }
 
         function triggerPocongJump() {
-            if (!gameRunning) {
-                restartDinoGame();
-                return;
-            }
-            if (pocong.grounded) {
-                pocong.vy = pocong.jumpPower;
-                pocong.grounded = false;
-            }
+            if (!gameRunning) { restartDinoGame(); return; }
+            if (pocong.grounded) { pocong.vy = pocong.jumpPower; pocong.grounded = false; }
         }
 
         function updatePocongGame() {
             pocong.y += pocong.vy;
             pocong.vy += pocong.gravity;
-            if (pocong.y >= 104) {
-                pocong.y = 104;
-                pocong.vy = 0;
-                pocong.grounded = true;
-            }
-
+            if (pocong.y >= 104) { pocong.y = 104; pocong.vy = 0; pocong.grounded = true; }
             if (Math.random() < 0.022 && (obstacles.length === 0 || obstacles[obstacles.length - 1].x < 340)) {
                 obstacles.push({ x: 500, y: 114, width: 16, height: 22 });
             }
-
             for (let i = obstacles.length - 1; i >= 0; i--) {
                 obstacles[i].x -= gameSpeed;
-
-                if (
-                    pocong.x < obstacles[i].x + obstacles[i].width &&
-                    pocong.x + pocong.width > obstacles[i].x &&
-                    pocong.y < obstacles[i].y + obstacles[i].height &&
-                    pocong.y + pocong.height > obstacles[i].y
-                ) {
+                if (pocong.x < obstacles[i].x + obstacles[i].width && pocong.x + pocong.width > obstacles[i].x && pocong.y < obstacles[i].y + obstacles[i].height && pocong.y + pocong.height > obstacles[i].y) {
                     gameRunning = false;
                     clearInterval(gameInterval);
                     document.getElementById('gameOverlayText').style.display = 'flex';
@@ -1134,7 +1412,6 @@
                     `;
                     break;
                 }
-
                 if (obstacles[i].x + obstacles[i].width < 0) {
                     obstacles.splice(i, 1);
                     score += 10;
@@ -1142,7 +1419,6 @@
                     gameSpeed += 0.04;
                 }
             }
-
             drawGameFrame();
         }
 
@@ -1150,35 +1426,27 @@
             const canvas = document.getElementById('dinoCanvas');
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
-
             ctx.fillStyle = '#050b14';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
-
             ctx.strokeStyle = '#1e3a5f';
             ctx.lineWidth = 2;
             ctx.beginPath();
             ctx.moveTo(0, 136);
             ctx.lineTo(500, 136);
             ctx.stroke();
-
             ctx.fillStyle = '#f8fafc';
             ctx.fillRect(pocong.x, pocong.y + 6, pocong.width, pocong.height - 6);
             ctx.fillRect(pocong.x + 2, pocong.y, 14, 12);
             ctx.fillStyle = '#050b14';
             ctx.fillRect(pocong.x + 5, pocong.y + 4, 3, 3);
             ctx.fillRect(pocong.x + 11, pocong.y + 4, 3, 3);
-
             ctx.fillStyle = '#94a3b8';
             obstacles.forEach(obs => {
                 ctx.beginPath();
-                if (typeof ctx.roundRect === 'function') {
-                    ctx.roundRect(obs.x, obs.y, obs.width, obs.height, [6, 6, 0, 0]);
-                } else {
-                    ctx.rect(obs.x, obs.y, obs.width, obs.height);
-                }
+                if (typeof ctx.roundRect === 'function') { ctx.roundRect(obs.x, obs.y, obs.width, obs.height, [6, 6, 0, 0]); }
+                else { ctx.rect(obs.x, obs.y, obs.width, obs.height); }
                 ctx.fill();
             });
-
             ctx.fillStyle = '#fbbf24';
             ctx.font = '11px monospace';
             ctx.fillText(`HI ${String(Math.floor(hiScore)).padStart(5, '0')}  ${String(Math.floor(score)).padStart(5, '0')}`, 330, 25);
@@ -1203,22 +1471,31 @@
             return null;
         }
 
-        function switchView(viewName) {
-            if (viewName === 'ajuan') {
-                document.getElementById('viewDataAjuan').classList.remove('hidden');
-                document.getElementById('viewRekap').classList.add('hidden');
-                const menuData = document.getElementById('menuDataAjuan');
-                const menuRekap = document.getElementById('menuRekap');
-                if (menuData) menuData.className = "bg-[#008ae6]/20 text-white px-2.5 py-1.5 rounded-lg flex flex-col items-center justify-center text-[10px] font-bold border border-[#00b4ff]/40 transition-all cursor-pointer w-20 text-center";
-                if (menuRekap) menuRekap.className = "text-slate-300 hover:text-white hover:bg-white/5 px-2.5 py-1.5 rounded-lg flex flex-col items-center justify-center text-[10px] font-bold transition-all cursor-pointer w-20 text-center";
-            } else {
-                document.getElementById('viewDataAjuan').classList.add('hidden');
-                document.getElementById('viewRekap').classList.remove('hidden');
-                const menuData = document.getElementById('menuDataAjuan');
-                const menuRekap = document.getElementById('menuRekap');
-                if (menuRekap) menuRekap.className = "bg-[#008ae6]/20 text-white px-2.5 py-1.5 rounded-lg flex flex-col items-center justify-center text-[10px] font-bold border border-[#00b4ff]/40 transition-all cursor-pointer w-20 text-center";
-                if (menuData) menuData.className = "text-slate-300 hover:text-white hover:bg-white/5 px-2.5 py-1.5 rounded-lg flex flex-col items-center justify-center text-[10px] font-bold transition-all cursor-pointer w-20 text-center";
-                generateRekap();
+        async function switchView(viewName) {
+            if (viewName === 'sarpras') {
+                const boleh = await pastikanAksesNip(false, true);
+                if (!boleh) return;
+            }
+
+            document.getElementById('viewDataAjuan').classList.toggle('hidden', viewName !== 'ajuan');
+            document.getElementById('viewRekap').classList.toggle('hidden', viewName !== 'rekap');
+            document.getElementById('viewSarpras').classList.toggle('hidden', viewName !== 'sarpras');
+
+            const activeDesktop = "bg-[#008ae6]/20 text-white px-2.5 py-1.5 rounded-lg flex flex-col items-center justify-center text-[10px] font-bold border border-[#00b4ff]/40 transition-all cursor-pointer text-center";
+            const inactiveDesktop = "text-slate-300 hover:text-white hover:bg-white/5 px-2.5 py-1.5 rounded-lg flex flex-col items-center justify-center text-[10px] font-bold transition-all cursor-pointer text-center";
+
+            const menuData = document.getElementById('menuDataAjuan');
+            const menuRekap = document.getElementById('menuRekap');
+            const menuSarpras = document.getElementById('menuSarpras');
+
+            if (menuData) menuData.className = (viewName === 'ajuan' ? activeDesktop : inactiveDesktop) + " w-20";
+            if (menuRekap) menuRekap.className = (viewName === 'rekap' ? activeDesktop : inactiveDesktop) + " w-20";
+            if (menuSarpras) menuSarpras.className = (viewName === 'sarpras' ? activeDesktop : inactiveDesktop) + " w-24 relative";
+
+            if (viewName === 'rekap') generateRekap();
+            if (viewName === 'sarpras') {
+                if (!sarprasDataList.length) loadDataSarprasDariCloud(true);
+                else renderTabelSarpras();
             }
         }
 
@@ -1227,6 +1504,7 @@
             document.getElementById('modalSettingsOverlay').classList.remove('hidden');
             renderSettingTables();
             document.getElementById('setAppUrl').value = curAPIUrl;
+            document.getElementById('setSarprasApiUrl').value = curSarprasApiUrl;
             document.getElementById('setSheetUrl').value = curSheetUrl;
         }
 
@@ -1238,7 +1516,7 @@
         function openSettingTab(tabId) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
             document.getElementById(tabId).classList.add('active');
-            ['btn-tab-jenis', 'btn-tab-pic', 'btn-tab-sistem'].forEach(id => {
+            ['btn-tab-jenis', 'btn-tab-pic', 'btn-tab-sarpras', 'btn-tab-sistem'].forEach(id => {
                 document.getElementById(id).className = "px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-400 transition-colors";
             });
             document.getElementById('btn-' + tabId).className = "px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold border-b-2 border-[#00b4ff] text-[#008ae6] dark:text-[#00b4ff] transition-colors";
@@ -1266,6 +1544,103 @@
                     </td>
                 </tr>
             `).join('');
+
+            const tbodySarpras = document.getElementById('tbodySettingSarpras');
+            if (tbodySarpras) {
+                tbodySarpras.innerHTML = listSarprasMembers.length ? listSarprasMembers.map((m, idx) => `
+                    <tr class="border-b dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5">
+                        <td class="px-4 py-2 text-center text-slate-400">${idx + 1}</td>
+                        <td class="px-4 py-2 font-medium">${escapeHtml(m.nama || '-')}</td>
+                        <td class="px-4 py-2 font-mono text-xs text-[#fbbf24]">${escapeHtml(m.nip || '-')}</td>
+                        <td class="px-4 py-2 text-center whitespace-nowrap">
+                            <button type="button" onclick="hapusSettingSarprasPegawai(${idx})" class="text-rose-400 hover:bg-rose-500/15 p-1.5 rounded" title="Hapus"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `).join('') : '<tr><td colspan="4" class="px-4 py-4 text-center text-xs text-slate-400">Belum ada anggota Tim Sarpras tambahan (Saat ini akun Admin BMN tetap bisa akses).</td></tr>';
+            }
+        }
+
+        async function simpanDaftarSarprasCloud(showSyncBadge = true) {
+            try { localStorage.setItem(SARPRAS_MEMBERS_KEY, JSON.stringify(listSarprasMembers)); } catch (_) {}
+            const indicator = document.getElementById('syncIndicator');
+            if (showSyncBadge && indicator) {
+                indicator.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Menyimpan...';
+                indicator.className = "text-[10px] font-normal bg-amber-100 text-amber-700 dark:bg-[#fbbf24]/20 dark:text-[#fbbf24] px-2 py-0.5 rounded-full inline-block";
+            }
+            try {
+                const res = await fetch(curSarprasApiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'simpan_akses_sarpras', members: listSarprasMembers })
+                });
+                const json = await res.json();
+                if (json.status === 'success' && showSyncBadge && indicator) {
+                    indicator.innerHTML = '<i class="fas fa-check-circle mr-1"></i> Tersinkronisasi';
+                    indicator.className = "text-[10px] font-normal bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 px-2 py-0.5 rounded-full inline-block";
+                    setTimeout(() => indicator.classList.add('hidden'), 3000);
+                }
+            } catch (e) {
+                console.error('Gagal sync Tim Sarpras ke Cloud:', e);
+                if (showSyncBadge && indicator) {
+                    indicator.innerHTML = '<i class="fas fa-exclamation-triangle mr-1"></i> Gagal Simpan';
+                    indicator.className = "text-[10px] font-normal bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300 px-2 py-0.5 rounded-full inline-block";
+                }
+            }
+        }
+
+        async function tambahSettingSarprasPegawai() {
+            const nama = document.getElementById('setSarprasPegawai').value.trim();
+            if (!nama) { showToast("Silakan pilih nama pegawai terlebih dahulu!", "error"); return; }
+
+            const peg = listPegawaiGlobal.find(p => p.nama === nama);
+            const nip = peg ? String(peg.nip || '').trim() : '';
+            if (!nip) {
+                showToast("Pegawai terpilih tidak memiliki data NIP di database Pegawai!", "error");
+                return;
+            }
+            if (listSarprasMembers.some(m => String(m.nip).trim() === nip || m.nama === nama)) {
+                showToast("Pegawai ini sudah terdaftar sebagai Tim Sarpras!", "error");
+                return;
+            }
+
+            listSarprasMembers.push({ nip: nip, nama: nama });
+            document.getElementById('setSarprasPegawai').value = '';
+            renderSettingTables();
+            perbaruiTampilanHakSarpras();
+            await simpanDaftarSarprasCloud(true);
+            showToast("Anggota Tim Sarpras baru ditambahkan", "success");
+        }
+
+        async function sinkronkanNamaSarprasOtomatis() {
+            if (!listPegawaiGlobal || listPegawaiGlobal.length === 0) {
+                showToast("Data pegawai kosong atau belum dimuat!", "error");
+                return;
+            }
+            let updatedCount = 0;
+            listSarprasMembers = listSarprasMembers.map(member => {
+                const matchByNip = listPegawaiGlobal.find(peg => String(peg.nip || '').trim() === String(member.nip || '').trim());
+                if (matchByNip && matchByNip.nama !== member.nama) {
+                    updatedCount++;
+                    return { nip: member.nip, nama: matchByNip.nama };
+                }
+                return member;
+            });
+            if (updatedCount > 0) {
+                renderSettingTables();
+                await simpanDaftarSarprasCloud(true);
+                showToast(`Berhasil menyinkronkan ${updatedCount} nama Tim Sarpras dengan gelar terbaru!`, "success");
+            } else {
+                showToast("Semua nama Tim Sarpras sudah menggunakan data terbaru.", "info");
+            }
+        }
+
+        async function hapusSettingSarprasPegawai(idx) {
+            if (!await bukaKonfirmasi("Hapus anggota Tim Sarpras ini?")) return;
+            listSarprasMembers.splice(idx, 1);
+            renderSettingTables();
+            perbaruiTampilanHakSarpras();
+            await simpanDaftarSarprasCloud(true);
+            showToast("Anggota Tim Sarpras dihapus", "info");
         }
 
         function tambahSettingJenis() {
@@ -1302,7 +1677,6 @@
             const format = document.getElementById('setJenisFormat').value.trim();
             const templateUrl = document.getElementById('setJenisUrl').value.trim();
             if (!nama || !format) { showToast("Nama dan format harus diisi!", "error"); return; }
-
             listJenis[editingJenisIdx] = { nama, format, templateUrl };
             saveSettingsAndUpdate(true);
             batalEditJenis();
@@ -1338,7 +1712,6 @@
             const nama = document.getElementById('setPicNama').value.trim();
             if (!nama) { showToast("Silakan pilih nama pegawai terlebih dahulu!", "error"); return; }
             if (listPics.includes(nama)) { showToast("Pegawai ini sudah terdaftar sebagai PIC!", "error"); return; }
-
             listPics.push(nama);
             saveSettingsAndUpdate(true);
             document.getElementById('setPicNama').value = '';
@@ -1350,30 +1723,24 @@
                 showToast("Data pegawai kosong atau belum dimuat!", "error");
                 return;
             }
-
             let updatedCount = 0;
-
             listPics = listPics.map(picTerdaftar => {
                 const kataPertamaPic = picTerdaftar.trim().split(" ")[0].toLowerCase();
                 const kataKeduaPic = (picTerdaftar.trim().split(" ")[1] || "").toLowerCase();
-
                 const matchPegawai = listPegawaiGlobal.find(peg => {
                     const kataPertamaPeg = peg.nama.trim().split(" ")[0].toLowerCase();
                     const kataKeduaPeg = (peg.nama.trim().split(" ")[1] || "").toLowerCase();
-
                     if (kataPertamaPic === 'asep') {
                         return kataPertamaPeg === 'asep' && kataKeduaPeg === kataKeduaPic;
                     }
                     return kataPertamaPeg === kataPertamaPic;
                 });
-
                 if (matchPegawai && matchPegawai.nama !== picTerdaftar) {
                     updatedCount++;
                     return matchPegawai.nama;
                 }
                 return picTerdaftar;
             });
-
             if (updatedCount > 0) {
                 saveSettingsAndUpdate(true);
                 showToast(`Berhasil menyinkronkan ${updatedCount} nama PIC dengan gelar terbaru!`, "success");
@@ -1409,7 +1776,6 @@
                     indicator.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Menyimpan...';
                     indicator.className = "text-[10px] font-normal bg-amber-100 text-amber-700 dark:bg-[#fbbf24]/20 dark:text-[#fbbf24] px-2 py-0.5 rounded-full inline-block";
                 }
-
                 const payload = withIdentity({ action: "simpan_pengaturan", pics: listPics, jenis: listJenis });
                 try {
                     const response = await fetch(curAPIUrl, { method: 'POST', body: JSON.stringify(payload) });
@@ -1426,7 +1792,6 @@
                         indicator.innerHTML = '<i class="fas fa-exclamation-triangle mr-1"></i> Gagal Simpan';
                         indicator.className = "text-[10px] font-normal bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300 px-2 py-0.5 rounded-full inline-block";
                     }
-                    console.error("Gagal sync pengaturan", e);
                 }
             }
         }
@@ -1512,7 +1877,6 @@
                 globalDataList = [];
                 filteredDataList = [];
                 showToast("Gagal terhubung ke server Cloud", "error");
-
                 openOfflineGameModal();
             } finally {
                 if (loadingQuoteTimer) { clearInterval(loadingQuoteTimer); loadingQuoteTimer = null; }
@@ -1534,19 +1898,14 @@
             const endIdx = startIdx + rowsPerPage;
             const paginatedItems = filteredDataList.slice(startIdx, endIdx);
 
-            paginatedItems.forEach(item => {
-                renderRowData(item);
-            });
-
+            paginatedItems.forEach(item => { renderRowData(item); });
             renderPagination();
         }
 
         function renderRowData(data) {
             const tableBody = document.getElementById('tableBody');
             let dateObj = parseTanggalLokal(data.tanggal);
-
-            let namaHari = '-';
-            let formatTgl = '-';
+            let namaHari = '-', formatTgl = '-';
 
             if (dateObj) {
                 namaHari = dateObj.toLocaleDateString('id-ID', { weekday: 'long' });
@@ -1646,7 +2005,6 @@
             if (page < 1 || page > totalPages) return;
             currentPage = page;
             renderTablePage();
-
             const container = document.querySelector('.freeze-table-container');
             if (container) container.scrollTop = 0;
         }
@@ -1664,16 +2022,8 @@
             const nipPegawai = tr.dataset.nipPegawai || '';
 
             const template = listJenis.find(item => item.nama === jenis);
-
-            if (!template) {
-                showToast("Jenis formulir tidak ditemukan di pengaturan template.", "error");
-                return;
-            }
-
-            if (!template.templateUrl) {
-                showToast(`Template untuk "${jenis}" belum diatur link filenya.`, "error");
-                return;
-            }
+            if (!template) { showToast("Jenis formulir tidak ditemukan di pengaturan template.", "error"); return; }
+            if (!template.templateUrl) { showToast(`Template untuk "${jenis}" belum diatur link filenya.`, "error"); return; }
 
             const originalHTML = button.innerHTML;
             button.disabled = true;
@@ -1684,10 +2034,8 @@
             try {
                 const ZipLib = window.PizZip || PizZip;
                 const DocLib = window.docxtemplater || docxtemplater;
-
                 const fetchUrl = template.templateUrl + (template.templateUrl.includes('?') ? '&' : '?') + 't=' + new Date().getTime();
                 const response = await fetch(fetchUrl);
-
                 if (!response.ok) throw new Error(`Template gagal diambil dari server (${response.status})`);
 
                 const arrayBuffer = await response.arrayBuffer();
@@ -1697,33 +2045,18 @@
                 let nipPicValue = "-";
                 if (pic) {
                     const dataPic = listPegawaiGlobal.find(p => p.nama === pic);
-                    if (dataPic && dataPic.nip) {
-                        nipPicValue = dataPic.nip;
-                    }
+                    if (dataPic && dataPic.nip) nipPicValue = dataPic.nip;
                 }
 
-                doc.render({
-                    nomorSurat: nomorSurat,
-                    pekerjaan: pekerjaan,
-                    tempat: tempat,
-                    tanggal: tanggal,
-                    pic: pic,
-                    nipPic: nipPicValue,
-                    no: no,
-                    jenis: jenis,
-                    namaPegawai: namaPegawai,
-                    nipPegawai: nipPegawai
-                });
+                doc.render({ nomorSurat, pekerjaan, tempat, tanggal, pic, nipPic: nipPicValue, no, jenis, namaPegawai, nipPegawai });
 
                 const output = doc.getZip().generate({
                     type: 'blob',
                     mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
                 });
-
                 const safeFileName = (nomorSurat || jenis || 'Formulir BMN').replace(/[\/\\?%*:|"<>]/g, '-').trim();
                 saveAs(output, `${safeFileName}.docx`);
                 showToast("Dokumen Word berhasil diunduh!", "success");
-
             } catch (error) {
                 console.error("Gagal generate docx:", error);
                 showToast("Gagal membuat dokumen: " + error.message, "error");
@@ -1743,14 +2076,8 @@
                 setTimeout(() => { btn.innerHTML = originalHtml; }, 1200);
             };
             if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(noSurat).then(onSuccess).catch(() => {
-                    fallbackCopyText(noSurat);
-                    onSuccess();
-                });
-            } else {
-                fallbackCopyText(noSurat);
-                onSuccess();
-            }
+                navigator.clipboard.writeText(noSurat).then(onSuccess).catch(() => { fallbackCopyText(noSurat); onSuccess(); });
+            } else { fallbackCopyText(noSurat); onSuccess(); }
         }
 
         function fallbackCopyText(text) {
@@ -1774,12 +2101,7 @@
                 const pekerjaan = (item.pekerjaan || '').toLowerCase();
                 const jenis = (item.jenis || '').toLowerCase();
                 const pic = (item.pic || '').toLowerCase();
-
-                const matchPekerjaan = pekerjaan.includes(filterPekerjaan);
-                const matchJenis = filterJenis === "" || jenis === filterJenis;
-                const matchPIC = filterPIC === "" || pic === filterPIC;
-
-                return matchPekerjaan && matchJenis && matchPIC;
+                return pekerjaan.includes(filterPekerjaan) && (filterJenis === "" || jenis === filterJenis) && (filterPIC === "" || pic === filterPIC);
             });
 
             currentPage = 1;
@@ -1790,10 +2112,8 @@
             const select = document.getElementById(selectId);
             if (!select) return;
             const previous = select.value;
-            const uniqueValues = [...new Set(values.map(value => String(value || '').trim()).filter(Boolean))]
-                .sort((a, b) => a.localeCompare(b, 'id'));
-            select.innerHTML = `<option value="">${escapeHtml(defaultLabel)}</option>` + uniqueValues
-                .map(value => `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`).join('');
+            const uniqueValues = [...new Set(values.map(value => String(value || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id'));
+            select.innerHTML = `<option value="">${escapeHtml(defaultLabel)}</option>` + uniqueValues.map(value => `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`).join('');
             select.value = uniqueValues.includes(previous) ? previous : '';
         }
 
@@ -1884,10 +2204,229 @@
             renderPeringkatRekap('listRekapPIC', picMap, 'gold');
         }
 
-        async function openModalTambah() {
-            if (!await pastikanAksesNip(false)) return;
-            document.getElementById('modalTitle').innerText = "Tambah Ajuan Penomoran";
+        // ================= LOGIKA SUB MENU SARPRAS (REAL-TIME CLOUD) =================
+        async function loadDataSarprasDariCloud(showNotif = false) {
+            const tbody = document.getElementById('sarprasTableBody');
+            const iconRefresh = document.getElementById('iconRefreshSarpras');
+            if (iconRefresh) iconRefresh.classList.add('rotate-180');
+            if (tbody && !sarprasDataList.length) {
+                tbody.innerHTML = '<tr><td colspan="11" class="px-4 py-8 text-center text-slate-400"><i class="fas fa-circle-notch fa-spin text-xl text-[#fbbf24] mb-2"></i><p>Menarik data dari Spreadsheet Rekap Perbaikan &amp; Pembelian...</p></td></tr>';
+            }
+
+            try {
+                const url = curSarprasApiUrl + (curSarprasApiUrl.includes('?') ? '&' : '?') + 'nocache=' + Date.now();
+                const res = await fetch(url);
+                const json = await res.json();
+                if (json.status !== 'success') throw new Error(json.message || 'Gagal memuat data Sarpras.');
+
+                sarprasDataList = Array.isArray(json.data) ? [...json.data].reverse() : [];
+
+                if (Array.isArray(json.sarprasMembers) && json.sarprasMembers.length > 0) {
+                    listSarprasMembers = json.sarprasMembers;
+                } else if (Array.isArray(json.sarprasNips) && json.sarprasNips.length > 0) {
+                    listSarprasMembers = json.sarprasNips.map(nip => {
+                        const peg = listPegawaiGlobal.find(p => String(p.nip || '').trim() === String(nip).trim());
+                        return { nip: String(nip).trim(), nama: peg ? peg.nama : 'Tim Sarpras' };
+                    });
+                }
+
+                try { localStorage.setItem(SARPRAS_MEMBERS_KEY, JSON.stringify(listSarprasMembers)); } catch (_) {}
+                perbaruiTampilanHakSarpras();
+                renderSettingTables();
+
+                isiFilterBulanSarpras();
+                renderTabelSarpras();
+                if (showNotif) showToast(`Data Sarpras dimuat (${sarprasDataList.length} kegiatan)`, "success");
+            } catch (err) {
+                console.error('Error load Sarpras:', err);
+                if (tbody) {
+                    tbody.innerHTML = `<tr><td colspan="11" class="px-4 py-8 text-center text-rose-400 font-semibold">${escapeHtml(err.message)}</td></tr>`;
+                }
+                if (showNotif) showToast("Gagal memuat data Sarpras: " + err.message, "error");
+            } finally {
+                setTimeout(() => { if (iconRefresh) iconRefresh.classList.remove('rotate-180'); }, 500);
+            }
+        }
+
+        function isiFilterBulanSarpras() {
+            const select = document.getElementById('sarprasFilterBulan');
+            if (!select) return;
+            const prev = select.value;
+            const bulanList = [...new Set(sarprasDataList.map(i => String(i.bulanNama || '').trim()).filter(Boolean))];
+            select.innerHTML = '<option value="">Semua Bulan</option>' + bulanList.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+            if (bulanList.includes(prev)) select.value = prev;
+        }
+
+        function getSarprasFiltered() {
+            const q = (document.getElementById('sarprasSearch')?.value || '').toLowerCase();
+            const lok = document.getElementById('sarprasFilterLokasi')?.value || '';
+            const bln = document.getElementById('sarprasFilterBulan')?.value || '';
+            const jns = document.getElementById('sarprasFilterJenis')?.value || '';
+            const sts = document.getElementById('sarprasFilterStatus')?.value || '';
+            return sarprasDataList.filter(item => {
+                const cocokQ = !q ||
+                    (item.uraian || '').toLowerCase().includes(q) ||
+                    (item.penyedia || '').toLowerCase().includes(q) ||
+                    (item.keterangan || '').toLowerCase().includes(q) ||
+                    (item.tim || '').toLowerCase().includes(q) ||
+                    (item.nomorSurat || '').toLowerCase().includes(q);
+                const cocokLok = !lok || item.lokasi === lok;
+                const cocokBln = !bln || item.bulanNama === bln;
+                const cocokJns = !jns || item.jenisPekerjaan === jns;
+                const cocokSts = !sts || item.status === sts;
+                return cocokQ && cocokLok && cocokBln && cocokJns && cocokSts;
+            });
+        }
+
+        function resetFilterSarpras() {
+            ['sarprasSearch', 'sarprasFilterLokasi', 'sarprasFilterBulan', 'sarprasFilterJenis', 'sarprasFilterStatus'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            renderTabelSarpras();
+        }
+
+        function parseNominalRupiah(str) {
+            if (!str) return 0;
+            const clean = String(str).replace(/[^\d]/g, '');
+            return clean ? parseInt(clean, 10) : 0;
+        }
+
+        function renderTabelSarpras() {
+            const tbody = document.getElementById('sarprasTableBody');
+            if (!tbody) return;
+            const list = getSarprasFiltered();
+
+            let selesai = 0, proses = 0, review = 0, totalBiaya = 0;
+            list.forEach(item => {
+                const s = String(item.status || '').toLowerCase();
+                if (s === 'selesai') selesai++;
+                else if (s === 'pengadaan' || s === 'on proses') proses++;
+                else if (s === 'review kabag' || s === 'bendahara') review++;
+                totalBiaya += parseNominalRupiah(item.harga);
+            });
+            document.getElementById('sarprasStatTotal').textContent = list.length;
+            document.getElementById('sarprasStatSelesai').textContent = selesai;
+            document.getElementById('sarprasStatProses').textContent = proses;
+            document.getElementById('sarprasStatReview').textContent = review;
+            document.getElementById('sarprasStatBiaya').textContent = 'Rp ' + totalBiaya.toLocaleString('id-ID');
+
+            if (!list.length) {
+                tbody.innerHTML = '<tr><td colspan="11" class="px-4 py-8 text-center text-slate-400">Tidak ada data pengajuan perbaikan &amp; pembelian yang cocok.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = list.map((item, idx) => {
+                const st = item.status || 'Review Kabag';
+                const badgeClass = st === 'Selesai'
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30'
+                    : st === 'BATAL'
+                        ? 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30'
+                        : (st === 'Pengadaan' || st === 'On Proses')
+                            ? 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-[#00b4ff]/15 dark:text-[#00b4ff] dark:border-[#00b4ff]/30'
+                            : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-[#fbbf24]/15 dark:text-[#fbbf24] dark:border-[#fbbf24]/30';
+
+                const noSuratBadge = item.nomorSurat && item.nomorSurat !== '-'
+                    ? `<div class="mt-1 inline-flex items-center gap-1 rounded bg-sky-50 dark:bg-[#050b14] border border-sky-200 dark:border-[#00b4ff]/30 px-2 py-0.5 text-[10px] font-mono font-bold text-[#008ae6] dark:text-[#00b4ff]"><i class="fas fa-link text-[9px]"></i>${escapeHtml(item.nomorSurat)}</div>`
+                    : '';
+
+                return `<tr class="border-b border-slate-100 dark:border-white/5 hover:bg-slate-50/80 dark:hover:bg-[#008ae6]/5 transition-colors">
+                    <td class="px-3 py-2.5 text-center font-semibold text-slate-500">${escapeHtml(item.no || (idx + 1))}</td>
+                    <td class="px-3 py-2.5">
+                        <div class="font-semibold text-slate-800 dark:text-slate-100">${escapeHtml(item.uraian || '-')}</div>
+                        ${noSuratBadge}
+                    </td>
+                    <td class="px-3 py-2.5 text-center"><span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-[#050b14] border border-slate-200 dark:border-white/10 text-[11px] font-medium">${escapeHtml(item.lokasi || '-')}</span></td>
+                    <td class="px-3 py-2.5 text-center whitespace-nowrap">
+                        <span class="font-bold text-[#008ae6] dark:text-[#00b4ff]">${escapeHtml(item.bulanAngka || '-')}</span>
+                        <span class="text-slate-500 dark:text-slate-400"> • ${escapeHtml(item.bulanNama || '-')}</span>
+                    </td>
+                    <td class="px-3 py-2.5 text-center font-medium">${escapeHtml(item.jenisPekerjaan || '-')}</td>
+                    <td class="px-3 py-2.5 text-slate-600 dark:text-slate-300">${escapeHtml(item.tim || '-')}</td>
+                    <td class="px-3 py-2.5 text-right font-mono font-semibold text-slate-800 dark:text-slate-100">${escapeHtml(item.harga || '-')}</td>
+                    <td class="px-3 py-2.5 text-slate-600 dark:text-slate-300">${escapeHtml(item.penyedia || '-')}</td>
+                    <td class="px-3 py-2.5 text-center"><span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${badgeClass}">${escapeHtml(st)}</span></td>
+                    <td class="px-3 py-2.5 text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(item.keterangan || '-')}</td>
+                    <td class="px-3 py-2.5 text-center">
+                        <button type="button" onclick="openModalEditSarpras('${escapeHtml(item.id)}')" class="w-7 h-7 inline-flex items-center justify-center rounded border border-amber-300 dark:border-[#fbbf24]/40 text-amber-600 dark:text-[#fbbf24] hover:bg-amber-50 dark:hover:bg-[#fbbf24]/15" title="Edit Data Sarpras"><i class="fas fa-pen text-[10px]"></i></button>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        async function openModalEditSarpras(sarprasId) {
+            if (!await pastikanAksesNip(false, true)) return;
+            const item = sarprasDataList.find(s => String(s.id) === String(sarprasId));
+            if (!item) { showToast("Data Sarpras tidak ditemukan!", "error"); return; }
+
+            document.getElementById('modalTitle').innerText = "Edit Rekap Perbaikan & Pembelian";
             document.getElementById('inputRowIndex').value = "";
+            document.getElementById('inputSarprasEditId').value = item.id;
+
+            document.getElementById('utamaFormFieldsWrapper').classList.add('hidden');
+            document.getElementById('chkSyncSarprasLabel').classList.add('hidden');
+            document.getElementById('sarprasUraianOnlyBox').classList.remove('hidden');
+
+            document.getElementById('sarprasFormSection').classList.remove('hidden');
+            document.getElementById('sarprasFieldsWrapper').classList.remove('hidden');
+            document.getElementById('inputSarprasUraianEdit').value = item.uraian || '';
+            document.getElementById('inputSarprasLokasi').value = ['Dipo', 'Cipto', 'Dipo&Cipto'].includes(item.lokasi) ? item.lokasi : 'Dipo';
+            document.getElementById('inputSarprasJenis').value = ['Perbaikan', 'Pembelian', 'Pengujian'].includes(item.jenisPekerjaan) ? item.jenisPekerjaan : 'Perbaikan';
+            document.getElementById('inputSarprasTim').value = item.tim || '';
+            document.getElementById('inputSarprasHarga').value = item.harga || '';
+            document.getElementById('inputSarprasPenyedia').value = item.penyedia || '';
+            document.getElementById('inputSarprasStatus').value = item.status || 'Review Kabag';
+            document.getElementById('inputSarprasKet').value = item.keterangan || '';
+
+            document.getElementById('modalOverlay').classList.remove('hidden');
+        }
+
+        function exportSarprasExcel() {
+            const list = getSarprasFiltered();
+            if (!list.length) { showToast("Tidak ada data Sarpras untuk diekspor!", "error"); return; }
+            const rows = list.map((item, idx) => ({
+                "No": item.no || (idx + 1),
+                "Nomor Surat Terkait": item.nomorSurat || '-',
+                "Uraian Pekerjaan": item.uraian || '-',
+                "Lokasi": item.lokasi || '-',
+                "Bulan (Angka)": item.bulanAngka || '-',
+                "Waktu Pengajuan": item.bulanNama || '-',
+                "Jenis Pekerjaan": item.jenisPekerjaan || '-',
+                "Tim Yg Mengajukan": item.tim || '-',
+                "Total Harga": item.harga || '-',
+                "Penyedia": item.penyedia || '-',
+                "Status Kegiatan": item.status || '-',
+                "Keterangan": item.keterangan || '-'
+            }));
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), "Rekap Sarpras 2026");
+            XLSX.writeFile(wb, `Rekap_Perbaikan_Pembelian_BMN_${new Date().toISOString().split('T')[0]}.xlsx`);
+            showToast("Laporan Sarpras Excel berhasil diunduh!", "success");
+        }
+
+        function otomatisDeteksiSarpras() {
+            const jenis = (document.getElementById('inputJenisFormulir')?.value || '').toLowerCase();
+            const jenisSarprasEl = document.getElementById('inputSarprasJenis');
+            if (!jenisSarprasEl) return;
+            if (jenis.includes('perbaikan') || jenis.includes('f6')) {
+                jenisSarprasEl.value = 'Perbaikan';
+            } else if (jenis.includes('pengadaan') || jenis.includes('atk') || jenis.includes('f2') || jenis.includes('f3')) {
+                jenisSarprasEl.value = 'Pembelian';
+            }
+        }
+
+        async function openModalTambah(dariSarpras = false) {
+            if (!await pastikanAksesNip(false, dariSarpras)) return;
+            document.getElementById('modalTitle').innerText = dariSarpras
+                ? "Tambah Ajuan & Rekap Perbaikan/Pembelian"
+                : "Tambah Ajuan Penomoran";
+            document.getElementById('inputRowIndex').value = "";
+            document.getElementById('inputSarprasEditId').value = "";
+
+            document.getElementById('utamaFormFieldsWrapper').classList.remove('hidden');
+            document.getElementById('chkSyncSarprasLabel').classList.remove('hidden');
+            document.getElementById('sarprasUraianOnlyBox').classList.add('hidden');
+
             gantiKategoriAjuan('bmn');
 
             const selectPegawai = document.getElementById('inputNamaPegawai');
@@ -1900,6 +2439,19 @@
             document.getElementById('inputPekerjaan').value = "";
             document.getElementById('inputTanggal').value = new Date().toISOString().split('T')[0];
             document.getElementById('inputTempat').value = "";
+
+            perbaruiTampilanHakSarpras();
+            const chkSync = document.getElementById('chkSyncSarpras');
+            if (chkSync) chkSync.checked = true;
+            document.getElementById('sarprasFieldsWrapper')?.classList.remove('hidden');
+            document.getElementById('inputSarprasLokasi').value = 'Dipo';
+            document.getElementById('inputSarprasJenis').value = 'Perbaikan';
+            document.getElementById('inputSarprasTim').value = 'Sarpras Umum';
+            document.getElementById('inputSarprasHarga').value = '';
+            document.getElementById('inputSarprasPenyedia').value = '';
+            document.getElementById('inputSarprasStatus').value = 'Review Kabag';
+            document.getElementById('inputSarprasKet').value = '';
+
             document.getElementById('modalOverlay').classList.remove('hidden');
         }
 
@@ -1910,6 +2462,11 @@
 
             document.getElementById('modalTitle').innerText = "Edit Ajuan Penomoran";
             document.getElementById('inputRowIndex').value = data.id;
+            document.getElementById('inputSarprasEditId').value = "";
+
+            document.getElementById('utamaFormFieldsWrapper').classList.remove('hidden');
+            document.getElementById('chkSyncSarprasLabel').classList.remove('hidden');
+            document.getElementById('sarprasUraianOnlyBox').classList.add('hidden');
 
             gantiKategoriAjuan(data.kategori || 'bmn');
 
@@ -1925,16 +2482,13 @@
 
             if (data.tanggal) {
                 let parsed = parseTanggalLokal(data.tanggal);
-                if (parsed) {
-                    document.getElementById('inputTanggal').value = parsed.toISOString().split('T')[0];
-                } else {
-                    document.getElementById('inputTanggal').value = new Date().toISOString().split('T')[0];
-                }
+                document.getElementById('inputTanggal').value = parsed ? parsed.toISOString().split('T')[0] : new Date().toISOString().split('T')[0];
             } else {
                 document.getElementById('inputTanggal').value = new Date().toISOString().split('T')[0];
             }
 
             document.getElementById('inputTempat').value = data.tempat || "";
+            perbaruiTampilanHakSarpras();
             document.getElementById('modalOverlay').classList.remove('hidden');
         }
 
@@ -1942,11 +2496,58 @@
             document.getElementById('modalOverlay').classList.add('hidden');
         }
 
+        async function kirimKeCloudSarpras(action, sarprasPayload) {
+            const response = await fetch(curSarprasApiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(Object.assign({ action: action }, sarprasPayload))
+            });
+            return response.json();
+        }
+
         async function simpanDataCloud() {
             if (!await pastikanAksesNip(false)) return;
             const dataId = document.getElementById('inputRowIndex').value;
-            const kategori = currentKategoriAjuan;
+            const sarprasEditId = document.getElementById('inputSarprasEditId').value;
+            const btnSimpan = document.getElementById('btnSimpan');
 
+            // MODE 1: EDIT BARIS KHUSUS DI REKAP SARPRAS
+            if (sarprasEditId && isUserSarpras()) {
+                const uraianEdit = document.getElementById('inputSarprasUraianEdit').value.trim();
+                if (!uraianEdit) { showToast("Uraian pekerjaan wajib diisi!", "error"); return; }
+
+                btnSimpan.disabled = true;
+                btnSimpan.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Menyimpan...';
+                try {
+                    const resSarpras = await kirimKeCloudSarpras('edit', {
+                        id: sarprasEditId,
+                        uraian: uraianEdit,
+                        lokasi: document.getElementById('inputSarprasLokasi').value,
+                        jenisPekerjaan: document.getElementById('inputSarprasJenis').value,
+                        tim: document.getElementById('inputSarprasTim').value.trim(),
+                        harga: document.getElementById('inputSarprasHarga').value.trim(),
+                        penyedia: document.getElementById('inputSarprasPenyedia').value.trim(),
+                        status: document.getElementById('inputSarprasStatus').value,
+                        keterangan: document.getElementById('inputSarprasKet').value.trim()
+                    });
+                    if (resSarpras.status === 'success') {
+                        showToast("Data Rekap Sarpras berhasil diperbarui!", "success");
+                        closeModal();
+                        await loadDataSarprasDariCloud(false);
+                    } else {
+                        showToast("Gagal update Sarpras: " + (resSarpras.message || 'Unknown error'), "error");
+                    }
+                } catch (e) {
+                    showToast("Gagal terhubung ke server Sarpras: " + e.message, "error");
+                } finally {
+                    btnSimpan.disabled = false;
+                    btnSimpan.innerHTML = '<i class="fas fa-cloud-upload-alt mr-2"></i>Simpan ke Cloud';
+                }
+                return;
+            }
+
+            // MODE 2: TAMBAH / EDIT AJUAN PENOMORAN UTAMA (+ SINKRON KE SARPRAS SAAT TAMBAH BARU)
+            const kategori = currentKategoriAjuan;
             const selectPegawai = document.getElementById('inputNamaPegawai');
             const namaPegawai = selectPegawai ? selectPegawai.value : "";
 
@@ -1973,7 +2574,6 @@
                 return;
             }
 
-            const btnSimpan = document.getElementById('btnSimpan');
             btnSimpan.disabled = true;
             btnSimpan.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Menyimpan...';
             showToast("Menyimpan data ke Cloud...", "info");
@@ -2000,7 +2600,30 @@
                 });
                 const res = await response.json();
                 if (res.status === "success" || res.result === "success") {
-                    showToast("Berhasil disimpan ke Cloud!", "success");
+                    const syncSarpras = dataId === "" && isUserSarpras() && document.getElementById('chkSyncSarpras')?.checked;
+                    if (syncSarpras) {
+                        const nomorTerbit = res.nomorSurat || (res.data && res.data.nomorSurat) || '-';
+                        try {
+                            await kirimKeCloudSarpras('tambah', {
+                                nomorSurat: nomorTerbit,
+                                uraian: pekerjaan,
+                                lokasi: document.getElementById('inputSarprasLokasi').value || tempat,
+                                tanggal: tanggal,
+                                jenisPekerjaan: document.getElementById('inputSarprasJenis').value || 'Perbaikan',
+                                tim: document.getElementById('inputSarprasTim').value.trim() || namaPegawai,
+                                harga: document.getElementById('inputSarprasHarga').value.trim(),
+                                penyedia: document.getElementById('inputSarprasPenyedia').value.trim(),
+                                status: document.getElementById('inputSarprasStatus').value || 'Review Kabag',
+                                keterangan: document.getElementById('inputSarprasKet').value.trim()
+                            });
+                            await loadDataSarprasDariCloud(false);
+                            showToast("Tersimpan ke Penomoran & Spreadsheet Sarpras!", "success");
+                        } catch (errSarpras) {
+                            showToast("Penomoran tersimpan, tapi gagal kirim ke Sarpras: " + errSarpras.message, "error");
+                        }
+                    } else {
+                        showToast("Berhasil disimpan ke Cloud!", "success");
+                    }
                     closeModal();
                     loadDataDariCloud();
                 } else {
