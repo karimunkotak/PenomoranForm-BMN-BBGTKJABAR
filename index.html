@@ -2388,10 +2388,10 @@
             }
 
             const namaDisplay = escapeHtml(data.namaPegawai || 'Internal');
-            const isLongName = (data.namaPegawai || '').trim().length > 22;
             const badgeKategori = `<div class="mb-2">
-                <div class="inline-block w-fit max-w-full bg-[#D6F5F3] dark:bg-[#008ae6]/10 text-[#111111] dark:text-[#00b4ff] border-[1.5px] border-[#111111] dark:border-[#00b4ff]/25 shadow-[2px_2px_0px_#111111] dark:shadow-none px-2.5 py-1 rounded-lg text-[11px] leading-snug">
-                    <span class="inline-flex items-center font-semibold text-[#525252] dark:text-slate-300"><i class="fas fa-user-tag mr-1.5 text-[#111111] dark:text-[#fbbf24]"></i>Katim/Kaur/PJ/Panitia/Penerima:</span>${isLongName ? `<span class="block pl-[18px] mt-0.5 font-black whitespace-normal">${namaDisplay}</span>` : ` <strong class="font-black ml-0.5 whitespace-normal">${namaDisplay}</strong>`}
+                <div class="inline-block w-fit max-w-full bg-[#D6F5F3] dark:bg-[#008ae6]/10 text-[#111111] dark:text-[#00b4ff] border-[1.5px] border-[#111111] dark:border-[#00b4ff]/25 shadow-[2px_2px_0px_#111111] dark:shadow-none px-2.5 py-1.5 rounded-lg text-[11px] leading-snug">
+                    <span class="inline-flex items-center font-semibold text-[#525252] dark:text-slate-300"><i class="fas fa-user-tag mr-1.5 text-[#111111] dark:text-[#fbbf24]"></i>Katim/Kaur/PJ/Panitia/Penerima:</span>
+                    <span class="block pl-[18px] mt-0.5 font-black whitespace-normal">${namaDisplay}</span>
                 </div>
             </div>`;
 
